@@ -11,7 +11,7 @@ import SwiftUI
 
 // 디버그일 경우 로그 / 크래쉬 플로팅 버튼 보이게
 public extension View {
-    /// DEBUG 빌드에서 로그 콘솔과 크래시 보고서 플로팅 버튼을 표시합니다.
+    /// DEBUG 빌드에서 화살표로 펼칠 수 있는 로그·크래시 보고서 버튼을 표시합니다.
     @ViewBuilder
     func waterDebugConsole(isEnabled: Bool = true) -> some View {
 #if DEBUG
@@ -26,36 +26,62 @@ public extension View {
 #if DEBUG
 private struct WaterDebugConsoleModifier: ViewModifier {
     let isEnabled: Bool
+    @State private var isExpanded = false
     @State private var isPresented = false
     @State private var showsCrashReports = false
 
     func body(content: Content) -> some View {
-        content.overlay(alignment: .bottomTrailing) {
+        content.overlay(alignment: .bottom) {
             if isEnabled, !isPresented {
-                HStack(spacing: 8) {
-                    floatingButton(
-                        "크래시",
-                        systemImage: "doc.text.magnifyingglass"
-                    ) {
-                        showsCrashReports = true
-                    }
-                    .accessibilityLabel("크래시 보고서 열기")
+                VStack(alignment: .center, spacing: 8) {
+                    if isExpanded {
+                        HStack(spacing: 8) {
+                            floatingButton(
+                                "크래시",
+                                systemImage: "doc.text.magnifyingglass"
+                            ) {
+                                isExpanded = false
+                                showsCrashReports = true
+                            }
+                            .accessibilityLabel("크래시 보고서 열기")
 
-                    floatingButton(
-                        "로그",
-                        systemImage: "terminal.fill"
-                    ) {
-                        WaterDebugLogger.event(
-                            "디버그 로그 콘솔을 열었습니다."
-                        )
-                        
-                        withAnimation(
-                            .easeInOut(duration: 0.2)
-                        ) {
-                            isPresented = true
+                            floatingButton(
+                                "로그",
+                                systemImage: "terminal.fill"
+                            ) {
+                                WaterDebugLogger.event(
+                                    "디버그 로그 콘솔을 열었습니다."
+                                )
+
+                                withAnimation(
+                                    .easeInOut(duration: 0.2)
+                                ) {
+                                    isExpanded = false
+                                    isPresented = true
+                                }
+                            }
+                            .accessibilityLabel("디버그 로그 열기")
                         }
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
-                    .accessibilityLabel("디버그 로그 열기")
+
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            isExpanded.toggle()
+                        }
+                    } label: {
+                        Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
+                            .font(.body.bold())
+                            .frame(width: 44, height: 44)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.white)
+                    .background(.black.opacity(0.82), in: Circle())
+                    .overlay(Circle().stroke(.white.opacity(0.22)))
+                    .shadow(color: .black.opacity(0.3), radius: 8, y: 3)
+                    .accessibilityLabel(isExpanded ? "디버그 메뉴 접기" : "디버그 메뉴 펼치기")
+                    .accessibilityValue(isExpanded ? "펼쳐짐" : "접힘")
                 }
                 .padding(16)
             }

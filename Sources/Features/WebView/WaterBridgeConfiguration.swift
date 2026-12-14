@@ -17,16 +17,21 @@ public struct WaterBridgeConfiguration {
         channel: String = Self.defaultChannel,
         scheme: String = "water",
         additionalRoutes: [WaterBridgeRoute] = [],
-        showsDebugConsole: Bool = true,
-        capturesWebConsoleLogs: Bool = true,
+        showsDebugConsole: Bool = false,
+        capturesWebConsoleLogs: Bool = false,
         sessionSynchronizer: WaterSessionSynchronizer? = nil
     ) {
         let channel = channel.trimmingCharacters(in: .whitespacesAndNewlines)
         self.scheme = WaterBridgeScheme.normalized(scheme)
         self.channel = channel.isEmpty ? Self.defaultChannel : channel
         self.additionalRoutes = additionalRoutes
-        self.capturesWebConsoleLogs = capturesWebConsoleLogs
-        self.showsDebugConsole = showsDebugConsole
+        
+        // 디버그일때만 로그 보이게
+        #if DEBUG
+        self.showsDebugConsole = true
+        self.capturesWebConsoleLogs = true
+        #endif
+        
         self.sessionSynchronizer = sessionSynchronizer
     }
 }
