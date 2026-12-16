@@ -70,16 +70,18 @@ private struct WaterDebugConsoleModifier: ViewModifier {
                             isExpanded.toggle()
                         }
                     } label: {
-                        Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
-                            .font(.body.bold())
-                            .frame(width: 44, height: 44)
-                            .contentShape(Circle())
+                        VStack(spacing: -4) {
+                            Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
+                            Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
+                        }
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.white)
+                        // 웹페이지 색상은 시스템 테마와 다를 수 있어 어두운 윤곽으로 대비를 확보합니다.
+                        .shadow(color: .black, radius: 1.5)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.white)
-                    .background(.black.opacity(0.82), in: Circle())
-                    .overlay(Circle().stroke(.white.opacity(0.22)))
-                    .shadow(color: .black.opacity(0.3), radius: 8, y: 3)
                     .accessibilityLabel(isExpanded ? "디버그 메뉴 접기" : "디버그 메뉴 펼치기")
                     .accessibilityValue(isExpanded ? "펼쳐짐" : "접힘")
                 }
